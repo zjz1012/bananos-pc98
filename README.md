@@ -3,7 +3,7 @@
 BananaOS（Anbernic RG DS / RG DS Plus 双屏掌机）上的 **PC-98（NEC PC-9801）模拟器**，做成商店应用：
 上屏玩 PC-98 游戏，下屏是触摸键盘、触摸板与鼠标键。
 
-![RG DS Plus 实机：上屏游戏画面，下屏触摸键盘与触摸板](assets/screenshots/dual-screen.png)
+<img src="assets/screenshots/dual-screen.png" alt="RG DS Plus 实机：上屏游戏画面，下屏触摸键盘与触摸板" width="420">
 
 *RG DS Plus 实机：上屏显示游戏画面，下屏是三页触摸键盘、触摸板和鼠标左右键。*
 
