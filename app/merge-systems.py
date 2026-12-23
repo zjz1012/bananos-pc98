@@ -32,15 +32,48 @@ def pc98_block(run_path):
     ]
 
 
-def split_sections(lines):
-    out = []
-    cur = None
-    for ln in lines:
-        m = SEC_RE.match(ln)
-        if m:
-            cur = m.group(1).strip().lower()
-        out.append((cur, ln))
-    return out
+def merge(raw, mode, run_path):
+    """Register only an unused slot. Never take over a custom PC-98 entry."""
+    headers = []
+    for i, line in enumerate(raw):
+        match = SEC_RE.match(line.lstrip("\ufeff"))
+        if match:
+            headers.append((i, match.group(1).strip().lower()))
+    slots = [i for i, (_, name) in enumerate(headers) if name == SEC]
+    block = pc98_block(run_path)
+    marker = "# Managed by BananOS-PC98"
+    if not slots:
+        if mode == "--remove":
+            return raw
+        # Remember a missing final newline so uninstall can restore it.
+        join = bool(raw and not raw[-1].endswith(("\n", "\r")))
+        note = marker + (" (joined)" if join else "") + "\n"
+        return raw + (["\n"] if join else []) + [block[0], note] + block[1:]
+    if len(slots) != 1:
+        return raw
+
+    slot = slots[0]
+    start = headers[slot][0]
+    end = headers[slot + 1][0] if slot + 1 < len(headers) else len(raw)
+    section = raw[start:end]
+    if mode == "--install":
+        # The original 1.0.0 template had no marker. Only adopt a verbatim match.
+        if section == block:
+            return raw[:start + 1] + [marker + "\n"] + raw[start + 1:]
+        return raw
+    for joined in (False, True):
+        note = marker + (" (joined)" if joined else "") + "\n"
+        expected = [block[0], note] + block[1:]
+        if section[:len(expected)] != expected:
+            continue
+        tail = section[len(expected):]
+        if any(line.strip() and not line.lstrip().startswith("#") for line in tail):
+            return raw
+        before = raw[:start]
+        if joined and end == len(raw) and not tail and before and before[-1].endswith("\n"):
+            before[-1] = before[-1][:-1]
+        return before + tail + raw[end:]
+    return raw
 
 
 def main(argv):
@@ -68,25 +101,11 @@ def main(argv):
     except FileNotFoundError:
         raw = []
 
-    rows = split_sections(raw)
-    kept = [ln for sec, ln in rows if sec != SEC]
-    while kept and not kept[-1].strip():
-        kept.pop()
-
-    if mode == "--install":
-        if kept and not kept[-1].endswith("\n"):
-            kept[-1] += "\n"
-        if kept:
-            kept.append("\n")
-        kept.extend(pc98_block(run_path))
-        result = "installed"
-    else:
-        if len(kept) == len(raw):
-            print("absent")
-            return 0
-        if kept and not kept[-1].endswith("\n"):
-            kept[-1] += "\n"
-        result = "removed"
+    kept = merge(raw, mode, run_path)
+    if kept == raw:
+        print("unchanged")
+        return 0
+    result = "installed" if mode == "--install" else "removed"
 
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     tmp = path + ".pc98tmp"

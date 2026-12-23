@@ -10,7 +10,7 @@ BananaOS（Anbernic RG DS / RG DS Plus 双屏掌机）上的 **PC-98（NEC PC-98
 ## 功能
 
 - **双屏**：上屏按比例显示 640×400 游戏画面；下屏为三页触摸键盘（字母 / 符号 / PC-98 功能键与小键盘）、触摸板、L-Click / R-Click。
-- **游戏库**：从应用图标进入游戏选择列表（上屏为列表，下屏为 UP / DOWN / PLAY / EXIT 大按钮，也可用十字键 + A/Start）；安装后同时在 BananaOS 主菜单注册 **PC-98** 机种，货架里直接选游戏以性能档启动。
+- **游戏库**：从应用图标进入游戏选择列表（上屏为列表，下屏为 UP / DOWN / PLAY / EXIT 大按钮，也可用十字键 + A/Start）；未设置自定义入口时，安装后会在 BananaOS 主菜单注册 **PC-98** 机种，货架里直接选游戏以性能档启动。
 - **镜像格式**：硬盘 `hdi nhd thd slh`，软盘 `fdi fdd d88 88d d98 98d dcp dcu nfd hdm xdf`，光盘 `cue ccd cdm mds nrg iso chd`；支持子目录。
 - **不必自带 BIOS**：内置 HLE BIOS 直接开机（可在 `kairo98.conf` 设 `ownBios = on` 改用 `firmware/bios.rom`）。
 - **即时存档 9 槽**、BMP 截图、帧率显示、快进。
@@ -51,9 +51,11 @@ BananaOS（Anbernic RG DS / RG DS Plus 双屏掌机）上的 **PC-98（NEC PC-98
 
 ## 如何游玩
 
-1. **安装**：在掌机商店安装 **BananOS-PC98**（应用货架会出现图标，主菜单同时多出 **PC-98** 机种）。
+1. **安装**：在掌机商店安装 **BananOS-PC98**（应用货架会出现图标，已有自定义 PC-98 入口时请从应用图标启动）。
    离线或手动安装：把 Releases 里的 `bananos-pc98-版本-aarch64.zip` 解压到 `/data/store/apps/`，然后执行
    `sh /data/store/apps/bananos-pc98/install.sh` 注册机种。
+
+   从 1.0.1 起，安装和升级会保留已有的自定义 `[pc98]` 配置。卸载仅清理仍与应用模板一致的托管入口。手动改过的入口会保留，如仍指向已卸载的程序，请自行调整启动路径。旧版已覆盖的配置需从原有备份恢复。
 2. **放游戏**：把 PC-98 镜像（`.hdi` `.nhd` `.fdi` `.d88` `.iso` `.chd` 等）放到 `/data/roms/pc98/`，可以有子文件夹。
 3. **启动**：
    - 从应用图标进入：上屏列出找到的游戏，十字键选，**A / Start**（或下屏 **PLAY**）开始，**B / EXIT** 退出选择。
