@@ -1,0 +1,27 @@
+name: Package PC98 v1.0.2
+on:
+  push:
+    branches: [release/pc98-1.0.2]
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2a6d6841f47a1cc944394c8ca8213b8965f59aa0
+          persist-credentials: false
+      - run: |
+          curl -fsSL https://github.com/zjz1012/bananos-pc98/releases/download/v1.0.1/bananos-pc98-1.0.1-aarch64.zip -o old.zip
+          echo "d3e2926aa5793e9b99af788d75ef96892630721ac0ec7ed9e400e9ae64d16575  old.zip" | sha256sum -c -
+          unzip -p old.zip bananos-pc98/bin/kairo98 > "$RUNNER_TEMP/kairo98"
+          python3 tools/test-shelf.py
+          BIN="$RUNNER_TEMP/kairo98" sh tools/pack-app.sh
+          unzip -t dist/*.zip
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.2 dist/*.zip dist/*.sha256 --target "$(git rev-parse HEAD)" --title 'BananOS-PC98 1.0.2' --notes '安装包新增许可文件、第三方声明和源码链接。模拟器及运行脚本与 1.0.1 一致。
+
+          Includes licenses, third-party notices and a corresponding source link. Emulator and runtime scripts unchanged from 1.0.1. [English guide](https://github.com/zjz1012/bananos-pc98/blob/v1.0.2/README.en.md).'
