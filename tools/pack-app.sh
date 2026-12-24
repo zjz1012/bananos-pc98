@@ -12,6 +12,20 @@ STAGE=dist/stage/bananos-pc98
 rm -rf dist/stage "$OUT"
 mkdir -p "$STAGE/bin" "$STAGE/assets"
 cp -f app/launch.sh app/install.sh app/store-remove.sh app/merge-systems.py app/kairo98.conf "$STAGE/"
+# Preserve the paths referenced by THIRD_PARTY.md, including nested notices.
+cp LICENSE THIRD_PARTY.md "$STAGE/"
+for file in third_party/np21w/LICENSES third_party/ymfm/LICENSE \
+    third_party/libchdr/LICENSE.txt third_party/libchdr/deps/lzma-*/LICENSE \
+    third_party/spleen/LICENSE third_party/drm/include/drm/*.h; do
+    mkdir -p "$STAGE/$(dirname "$file")"
+    cp -R "$file" "$STAGE/$file"
+done
+cat > "$STAGE/SOURCE.txt" <<EOF
+BananOS-PC98 $VER (GPL-2.0-or-later)
+Corresponding source and build scripts:
+https://github.com/zjz1012/bananos-pc98/archive/refs/tags/v$VER.zip
+See BUILD.md in the source archive and LICENSE and THIRD_PARTY.md here.
+EOF
 cp -f app/VERSION "$STAGE/VERSION"
 cp -f app/assets/icon-256.png app/assets/icon.png "$STAGE/assets/"
 cp -f "$BIN" "$STAGE/bin/kairo98"

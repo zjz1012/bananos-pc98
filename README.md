@@ -1,5 +1,7 @@
 # Bananos-PC98
 
+[English guide](README.en.md)
+
 BananaOS（Anbernic RG DS / RG DS Plus 双屏掌机）上的 **PC-98（NEC PC-9801）模拟器**，做成商店应用：
 上屏玩 PC-98 游戏，下屏是触摸键盘、触摸板与鼠标键。
 
